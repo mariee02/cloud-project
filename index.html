@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emma · Your AI course assistant</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237c5cff'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Georgia'%3EE%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f2ff;--panel:#fff;--tx:#2b2540;--mu:#7a7396;--ln:#e1daf5;--ac:#7c5cff;--ac2:#e4dcff;--act:#fff;--ok:#1f9d6b;--bad:#d64545;--warn:#b7791f}
+:root[data-theme=dark]{--bg:#17141f;--panel:#1f1b2b;--tx:#efeaff;--mu:#a69fc2;--ln:#342e47;--ac:#9b82ff;--ac2:#2d2547;--act:#17141f;--ok:#4cc38a;--bad:#ff7a7a;--warn:#e5b45a}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx)}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+.hide{display:none!important}.mu{color:var(--mu);font-size:13px}
+input,select{width:100%;padding:11px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--panel);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--ac)}
+.btn{padding:11px 16px;border:0;border-radius:12px;background:var(--ac);color:var(--act);font-weight:600}
+.btn.ghost{background:var(--ac2);color:var(--tx)}
+.orb{width:44px;height:44px;border-radius:14px;background:var(--ac);color:var(--act);display:grid;place-items:center;font:700 22px Georgia,serif;flex:none}
+.orb.sm{width:32px;height:32px;font-size:16px;border-radius:10px}
+.chip{display:inline-block;font-size:12px;border-radius:999px;padding:1px 10px;background:var(--ac2);color:var(--tx)}
+.tag{font-size:12px;color:var(--warn);border:1px solid var(--warn);border-radius:999px;padding:0 10px;align-self:flex-start}
+.blob{position:fixed;border-radius:50%;filter:blur(80px);opacity:.4;z-index:-1;animation:fl 14s ease-in-out infinite}
+.b1{width:380px;height:380px;background:var(--ac);top:-120px;left:-100px}.b2{width:320px;height:320px;background:#ff9ad5;bottom:-100px;right:-80px;animation-delay:-6s}
+@keyframes fl{50%{transform:translate(40px,30px) scale(1.08)}}
+/* landing */
+#land{min-height:100%;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;max-width:1100px;margin:0 auto;padding:40px 24px}
+.brand{display:flex;align-items:center;gap:12px;font:700 26px Georgia,serif}
+#land h1{font:700 44px/1.1 Georgia,serif;margin:22px 0 10px}#land h1 span{color:var(--ac)}
+#land p.lead{font-size:18px;color:var(--mu);max-width:520px;margin:0 0 18px}
+.feat{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:8px}
+.feat li:before{content:"✦";color:var(--ac);margin-right:10px}
+.demo{background:var(--panel);border:1px solid var(--ln);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;max-width:480px;min-height:230px}
+.bub{max-width:88%;padding:8px 14px;border-radius:16px;font-size:14px;opacity:0;animation:pop 12s infinite}
+.bub.u{align-self:flex-end;background:var(--ac2)}.bub.a{background:var(--bg);border:1px solid var(--ln)}
+.bub:nth-child(1){animation-delay:0s}.bub:nth-child(2){animation-delay:1.4s}.bub:nth-child(3){animation-delay:4s}.bub:nth-child(4){animation-delay:5.4s}
+@keyframes pop{0%{opacity:0;transform:translateY(10px)}5%,86%{opacity:1;transform:none}94%,100%{opacity:0}}
+.dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mu);margin-right:3px;animation:bl 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.card{background:var(--panel);border:1px solid var(--ln);border-radius:22px;padding:30px;box-shadow:0 20px 60px rgba(124,92,255,.15)}
+.card h2{font:700 24px Georgia,serif;margin:0 0 4px}.card p{margin:0 0 16px;color:var(--mu)}
+.tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;padding:8px;border-radius:9px;font-weight:600;color:var(--mu)}.tabs button.on{background:var(--panel);color:var(--tx)}
+.card input{margin-bottom:10px}#err{color:var(--bad);font-size:14px;min-height:22px}
+.lk{background:none;border:0;color:var(--mu);text-decoration:underline;width:100%;margin-top:10px}
+/* app */
+#app{display:flex;height:100%;background:var(--bg)}
+aside{width:290px;background:var(--panel);border-right:1px solid var(--ln);display:flex;flex-direction:column;padding:16px;gap:10px;transition:transform .2s;z-index:5}
+aside .brand{font-size:20px}
+#nav{display:grid;gap:2px}#nav button{text-align:left;border:0;background:none;padding:9px 12px;border-radius:10px;color:var(--mu);font-weight:500}
+#nav button.on{background:var(--ac2);color:var(--tx)}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);padding:4px 6px 0}
+#list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.it{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;cursor:pointer}.it:hover,.it.on{background:var(--ac2)}
+.it span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.it button{opacity:0;border:0;background:none;color:var(--mu)}.it:hover button{opacity:1}
+.me{display:flex;align-items:center;gap:8px;border-top:1px solid var(--ln);padding-top:10px;font-size:13px;color:var(--mu)}
+.me span{flex:1;overflow:hidden;text-overflow:ellipsis}.me button{border:0;background:none;color:var(--mu)}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--ln);background:var(--panel)}
+header b{font:700 17px Georgia,serif;flex:1}#menu{display:none;border:0;background:none;font-size:22px}
+.view{flex:1;display:flex;flex-direction:column;min-height:0}
+#feed,.page{flex:1;overflow:auto;padding:24px 16px}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.msg{display:flex;flex-direction:column;gap:8px}
+.msg.user .bubble{align-self:flex-end;background:var(--ac2);padding:10px 16px;border-radius:20px 20px 6px 20px;max-width:85%;white-space:pre-wrap}
+.msg.bot .bubble{background:var(--panel);border:1px solid var(--ln);padding:12px 16px;border-radius:20px 20px 20px 6px;max-width:92%;align-self:flex-start}
+.bubble ul{margin:6px 0;padding-left:22px}.bubble code{background:var(--bg);padding:1px 6px;border-radius:5px;font-size:.9em}
+.src{display:flex;flex-wrap:wrap;gap:6px}
+.hero{text-align:center;margin:8vh auto 0}.hero h2{font:700 32px Georgia,serif;margin:12px 0 6px}.hero p{color:var(--mu);margin:0}
+footer{padding:8px 16px 14px}.comp,.tools,.study,.note{max-width:780px;margin:0 auto}
+.study{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.study button{border:1px solid var(--ln);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px}.study button:hover{border-color:var(--ac)}
+.comp{display:flex;gap:8px;align-items:flex-end;background:var(--panel);border:1px solid var(--ln);border-radius:20px;padding:8px 8px 8px 18px}
+textarea{flex:1;border:0;background:none;resize:none;outline:none;max-height:150px;padding:7px 0}
+.att{max-width:780px;margin:0 auto 8px;display:flex;flex-wrap:wrap;gap:6px}.att .f{display:flex;gap:8px;align-items:center;border:1px solid var(--ln);background:var(--panel);border-radius:12px;padding:5px 6px 5px 12px;font-size:13px;max-width:100%}.att .f b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}.att .f button{border:0;background:none;color:var(--mu);font-size:16px;line-height:1;padding:2px 6px}
+#mic{width:40px;height:40px;border-radius:12px;border:0;background:none;font-size:19px}#mic:hover{background:var(--ln)}#mic.on{background:var(--bad);animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){#mic.on{animation:none}}
+.cwl{display:inline-block;width:auto;margin-bottom:14px;text-decoration:none;padding:8px 16px}
+#clip{width:40px;height:40px;border-radius:12px;border:0;background:none;font-size:20px;margin-left:-10px}#clip:hover{background:var(--ln)}
+#send{width:40px;height:40px;border-radius:12px;border:0;background:var(--ac);color:var(--act);font-size:18px}#send:disabled{opacity:.4}
+.tools{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}.tools select{width:auto;max-width:240px;padding:6px 12px;font-size:14px}
+.seg{display:flex;background:var(--panel);border:1px solid var(--ln);border-radius:999px;padding:3px}.seg button{border:0;background:none;border-radius:999px;padding:4px 14px;font-size:14px;color:var(--mu)}.seg button.on{background:var(--ac);color:var(--act)}
+.note{text-align:center;font-size:12px;color:var(--mu);margin-top:6px}
+.drop{display:block;border:2px dashed var(--ln);border-radius:18px;padding:34px;text-align:center;color:var(--mu);background:var(--panel);cursor:pointer}.drop.over,.drop:hover{border-color:var(--ac)}
+.row{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--ln);border-radius:14px;padding:12px 16px}.row b{flex:1;overflow:hidden;text-overflow:ellipsis}
+.s-ready{color:var(--ok)}.s-failed{color:var(--bad)}.s-indexing,.s-uploading{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border-radius:14px;overflow:hidden}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--mu);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.mc{background:var(--panel);border:1px solid var(--ln);border-radius:16px;padding:14px}.mc b{display:block;margin-bottom:6px;font-size:14px}
+.al{display:inline-block;border-radius:999px;padding:3px 12px;font-size:13px;margin:0 8px 8px 0;border:1px solid}.al.OK{color:var(--ok)}.al.ALARM{color:var(--bad)}.al.INSUFFICIENT_DATA{color:var(--mu)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
+@media(max-width:860px){#land{grid-template-columns:1fr;gap:28px}#land h1{font-size:34px}aside{position:fixed;inset:0 auto 0 0;transform:translateX(-100%)}aside.open{transform:none}#menu{display:block}}
+@media(prefers-reduced-motion:reduce){.blob,.bub,.dots i{animation:none}.bub{opacity:1}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<section id="land">
+ <div>
+  <div class="brand"><div class="orb">E</div>Emma</div>
+  <h1>Hi, I'm <span>Emma</span>,<br>your AI course assistant.</h1>
+  <p class="lead">Upload your course PDFs and ask me anything. I explain a single page or a whole lecture, quiz you, and always show you where my answer came from.</p>
+  <ul class="feat"><li>Answers from your own PDFs, with the page cited</li><li>Explain any page, or a whole PDF, step by step</li><li>Quizzes, flashcards and study guides on demand</li></ul>
+  <div class="demo" aria-hidden="true">
+   <div class="bub u">Explain page 5 of my lecture</div>
+   <div class="bub a">Page 5 covers the three service models: you rent infrastructure, a platform, or finished software. <span class="chip">Lecture.pdf · p.5</span></div>
+   <div class="bub u">Quiz me on it</div>
+   <div class="bub a"><span class="dots"><i></i><i></i><i></i></span> Question 1: Which model gives you only the application to use?</div>
+  </div>
+ </div>
+ <div class="card">
+  <h2 id="at">Welcome back</h2><p id="as">Sign in to continue studying with Emma.</p>
+  <div class="tabs" id="tabs"><button class="on" data-m="in">Sign in</button><button data-m="up">Create account</button></div>
+  <input id="em" type="email" placeholder="Email" autocomplete="email">
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <input id="cd" class="hide" placeholder="6-digit code from your email" inputmode="numeric">
+  <div id="err" role="alert"></div>
+  <button class="btn" id="go" style="width:100%">Sign in</button>
+  <button class="lk hide" id="rs">Send the code again</button>
+  <p class="mu hide" id="demo" style="margin:14px 0 0">Preview mode: no AWS connected. Any email and password works.</p>
+ </div>
+</section>
+
+<div id="app" class="hide">
+ <aside id="side">
+  <div class="brand"><div class="orb sm">E</div>Emma</div>
+  <button class="btn" id="new">+ New chat</button>
+  <nav id="nav"><button data-v="chat" class="on">Chat</button><button data-v="lib">My PDFs</button><button data-v="log">Question log</button><button data-v="mon">Monitor</button></nav>
+  <div class="lbl">Recent chats</div><div id="list"></div>
+  <div class="me"><span id="who"></span><button id="theme" title="Light or dark">◐</button><button id="out">Sign out</button></div>
+ </aside>
+ <main>
+  <header><button id="menu" aria-label="Menu">☰</button><b id="title">New chat</b></header>
+  <section class="view" id="v-chat">
+   <div id="feed"><div class="wrap" id="wrap"></div></div>
+   <footer>
+    <div class="study" id="study"></div>
+    <div class="att" id="att"></div>
+    <div class="comp"><button id="clip" type="button" aria-label="Attach PDFs" title="Attach one or more PDFs">📎</button><input type="file" id="cfile" accept="application/pdf" multiple hidden><textarea id="q" rows="1" placeholder="Ask Emma about your PDFs…"></textarea><button id="mic" type="button" aria-label="Voice typing" title="Voice typing: speak and Emma types it (click again to stop)">🎤</button><button id="send" aria-label="Send">↑</button></div>
+    <div class="tools"><div class="seg" id="seg"><button data-m="course" class="on">Course only</button><button data-m="free">Chat freely</button></div><select id="doc" aria-label="PDF"><option value="">All PDFs</option></select></div>
+    <div class="note" id="note"></div>
+   </footer>
+  </section>
+  <section class="view hide" id="v-lib"><div class="page"><div class="wrap">
+   <label class="drop" id="drop">Drop PDFs here, or click to choose one or more (up to 20 MB each)<input type="file" id="file" accept="application/pdf" multiple hidden></label>
+   <div class="mu">Emma reads each PDF once after you upload it. "Page 5" means the 5th page of the file.</div><div id="docs" style="display:grid;gap:10px"></div></div></div></section>
+  <section class="view hide" id="v-log"><div class="page"><div class="wrap" style="max-width:1000px">
+   <div style="display:flex;gap:10px"><input id="lq" placeholder="Search your questions"><button class="btn ghost" id="exp">Export CSV</button></div><div id="logt" style="overflow:auto"></div></div></div></section>
+  <section class="view hide" id="v-mon"><div class="page"><div class="wrap" style="max-width:1000px">
+   <a class="btn ghost cwl" id="cwl" target="_blank" rel="noopener">Open the CloudWatch dashboard ↗</a>
+   <div id="alarms"></div><div class="grid" id="charts"></div><div class="mu">Live numbers from Amazon CloudWatch for the last hour. The full dashboard is in the AWS console</div></div></div></section>
+ </main>
+</div>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script>
+const DEMO=!window.CONFIG,C=window.CONFIG||{region:"eu-north-1",clientId:"demo",api:"https://demo.local"};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/^#{1,4} (.+)$/gm,"<b>$1</b>")
+ .replace(/^\s*(?:[-*]|\d+\.) (.+)$/gm,"<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g,m=>`<ul>${m.replace(/\n/g,"")}</ul>`).replace(/\n/g,"<br>");
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove("on"),3500)};
+let th;try{th=localStorage.emmaTheme}catch{}
+document.documentElement.dataset.theme=th||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
+$("#theme").onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";try{localStorage.emmaTheme=d.dataset.theme}catch{}};
+
+/* ---------- preview mode: fake Cognito + API so the page runs with no AWS ---------- */
+if(DEMO){$("#demo").classList.remove("hide");(()=>{
+ const S={},D=[{name:"Lecture_1.pdf",status:"ready",pages:24,chunks:61,error:"",updated:Date.now()},{name:"Lecture_2.pdf",status:"ready",pages:31,chunks:80,error:"",updated:Date.now()}],L=[];
+ const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{"Content-Type":"application/json"}}),W=ms=>new Promise(r=>setTimeout(r,ms));
+ const rnd=(n,m)=>Array.from({length:12},(_,i)=>[new Date(Date.now()-(12-i)*3e5).toISOString(),Math.round(Math.random()*m)]);
+ window.fetch=async(u,o={})=>{u=String(u);const b=typeof o.body==="string"?JSON.parse(o.body):{};await W(250);
+  if(u.includes("cognito-idp")){return(o.headers["X-Amz-Target"]||"").endsWith("InitiateAuth")?J({AuthenticationResult:{IdToken:"x."+btoa(JSON.stringify({email:b.AuthParameters?.USERNAME||"student@example.com"}))+".x",RefreshToken:"r"}}):J({})}
+  if(u.startsWith("https://demo.local/s3")){const n=o.body.get("file").name;const it={name:n,status:"indexing",pages:0,chunks:0,error:"",updated:Date.now()};D.push(it);setTimeout(()=>Object.assign(it,{status:"ready",pages:12,chunks:30}),5000);return new Response(null,{status:204})}
+  const p=u.slice(C.api.length),m=o.method||"GET";
+  if(p==="/sessions")return J(Object.entries(S).map(([id,s])=>({id,title:s.title,updated:s.u})).sort((a,c)=>c.updated-a.updated));
+  if(p.startsWith("/sessions/"))return m==="DELETE"?(delete S[p.split("/")[2]],J({})):J(S[p.split("/")[2]]?.m||[]);
+  if(p==="/docs/upload-url")return J({name:b.name,post:{url:"https://demo.local/s3",fields:{}}});
+  if(p==="/docs")return J(D);
+  if(p.startsWith("/docs?")){const n=decodeURIComponent(p.split("name=")[1]);D.splice(D.findIndex(d=>d.name===n),1);return J({})}
+  if(p==="/log")return J(L.slice().reverse());
+  if(p==="/metrics")return J({series:{req:rnd(12,40),err:[],lat:rnd(12,900),conc:rnd(12,6)},alarms:[{name:"emma-api-errors",state:"OK"},{name:"emma-api-5xx",state:"OK"}]});
+  if(p==="/chat"){await W(1000);const id=b.session_id||Math.random().toString(36).slice(2,10),s=S[id]??={title:b.message.slice(0,60),m:[],u:0};
+   const study=/page|pdf|lecture|explain|quiz|flash|guide|overview|summar/i.test(b.task||b.message),out=b.mode==="free"&&!study,doc=b.doc||"Lecture_1.pdf",next=!b.pages&&/whole|overview|quiz|flash|guide/i.test(b.message)?[9,16]:null;
+   const a=out?"This is a preview answer. Once Emma is connected to AWS, I can chat about general topics too.":`This is a **preview answer** (no AWS connected).\n\n- Real answers come from your PDFs\n- Sources appear below\n- Chats are saved in the sidebar`;
+   const src=out?[]:[{file:doc,page:5},{file:doc,page:12}];
+   s.m.push({role:"user",text:b.message,sources:[]},{role:"assistant",text:a,sources:src,outside:out,next});s.u=Date.now();L.push({ts:String(Date.now()),mode:b.mode,doc:b.doc||"all",question:b.message,answer:a,sources:src,ms:1200});
+   return J({answer:a,sources:src,session_id:id,outside:out,next})}
+  return J({error:"Not found"},404)}})()}
+
+/* ---------- sign in / sign up ---------- */
+let tok=null,am="in",sid=null,mode="course",docs=[],busy=false,lastTask="";try{tok=JSON.parse(sessionStorage.emma||"null")}catch{}
+const idp=(t,b)=>fetch(`https://cognito-idp.${C.region}.amazonaws.com/`,{method:"POST",headers:{"Content-Type":"application/x-amz-json-1.1","X-Amz-Target":"AWSCognitoIdentityProviderService."+t},body:JSON.stringify(b)})
+ .then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.message||"Something went wrong. Please try again.");return j});
+const saveTok=r=>{tok={id:r.IdToken,refresh:r.RefreshToken||tok?.refresh};sessionStorage.emma=JSON.stringify(tok)};
+async function api(path,opt={},retry=true){
+ const r=await fetch(C.api+path,{...opt,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok.id}});
+ if(r.status===401&&retry&&tok.refresh){try{saveTok((await idp("InitiateAuth",{AuthFlow:"REFRESH_TOKEN_AUTH",ClientId:C.clientId,AuthParameters:{REFRESH_TOKEN:tok.refresh}})).AuthenticationResult);return api(path,opt,false)}catch{signOut()}}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||j.message||"Request failed");return j}
+function setAuth(m){am=m;$("#err").textContent="";$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+ $("#tabs").classList.toggle("hide",m==="confirm");$("#cd").classList.toggle("hide",m!=="confirm");$("#pw").classList.toggle("hide",m==="confirm");$("#rs").classList.toggle("hide",m!=="confirm");
+ $("#at").textContent={in:"Welcome back",up:"Create your account",confirm:"Check your email"}[m];
+ $("#as").textContent={in:"Sign in to continue studying with Emma.",up:"Use 8+ characters with upper and lower case letters and a number.",confirm:"Enter the 6-digit code we just sent you."}[m];
+ $("#go").textContent={in:"Sign in",up:"Create account",confirm:"Confirm"}[m];$("#pw").autocomplete=m==="in"?"current-password":"new-password"}
+$$("#tabs button").forEach(b=>b.onclick=()=>setAuth(b.dataset.m));
+$("#go").onclick=async()=>{const email=$("#em").value.trim(),pw=$("#pw").value;$("#err").textContent="";$("#go").disabled=true;
+ try{if(am==="up"){await idp("SignUp",{ClientId:C.clientId,Username:email,Password:pw,UserAttributes:[{Name:"email",Value:email}]});setAuth("confirm")}
+  else if(am==="confirm"){await idp("ConfirmSignUp",{ClientId:C.clientId,Username:email,ConfirmationCode:$("#cd").value.trim()});await login(email,pw)}
+  else await login(email,pw)}catch(e){$("#err").textContent=e.message}$("#go").disabled=false};
+$("#rs").onclick=async()=>{try{await idp("ResendConfirmationCode",{ClientId:C.clientId,Username:$("#em").value.trim()});toast("Code sent again")}catch(e){$("#err").textContent=e.message}};
+async function login(email,pw){saveTok((await idp("InitiateAuth",{AuthFlow:"USER_PASSWORD_AUTH",ClientId:C.clientId,AuthParameters:{USERNAME:email,PASSWORD:pw}})).AuthenticationResult);start()}
+function signOut(){sessionStorage.removeItem("emma");location.reload()}$("#out").onclick=signOut;
+$$("#land input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")$("#go").click()});
+
+/* ---------- app shell ---------- */
+function start(){$("#land").classList.add("hide");$("#app").classList.remove("hide");
+ try{$("#who").textContent=JSON.parse(atob(tok.id.split(".")[1])).email}catch{}
+ buildStudy();newChat();loadDocs()}
+function show(v){$$(".view").forEach(x=>x.classList.toggle("hide",x.id!=="v-"+v));$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ $("#side").classList.remove("open");if(v==="lib")loadDocs();if(v==="log")loadLog();if(v==="mon")loadMon();
+ $("#title").textContent={chat:$("#title").dataset.chat||"New chat",lib:"My PDFs",log:"Question log",mon:"Monitor"}[v]}
+$$("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));$("#menu").onclick=()=>$("#side").classList.toggle("open");
+const setTitle=t=>{$("#title").dataset.chat=t;$("#title").textContent=t};
+
+/* ---------- chat ---------- */
+async function loadSessions(){const items=await api("/sessions").catch(()=>[]);$("#list").innerHTML="";
+ items.forEach(s=>{const d=document.createElement("div");d.className="it"+(s.id===sid?" on":"");d.innerHTML=`<span>${esc(s.title)}</span><button title="Delete">✕</button>`;
+  d.onclick=()=>openChat(s.id,s.title);d.querySelector("button").onclick=async e=>{e.stopPropagation();await api("/sessions/"+s.id,{method:"DELETE"});if(s.id===sid)newChat();else loadSessions()};$("#list").appendChild(d)})}
+function newChat(){sid=null;lastTask="";setTitle("New chat");show("chat");
+ $("#wrap").innerHTML=`<div class="hero"><div class="orb" style="margin:0 auto">E</div><h2>What shall we study today?</h2><p>Ask a question, or pick a PDF and try the study buttons below.</p></div>`;loadSessions();setMode(mode)}
+async function openChat(id,title){sid=id;setTitle(title);show("chat");$("#wrap").innerHTML="";let prev="";
+ const ms=await api("/sessions/"+id);ms.forEach((m,i)=>{if(m.role==="user")prev=m.text;add(m.role==="user"?"user":"bot",m.text,{...m,task:prev,last:i===ms.length-1})});loadSessions()}
+function add(role,text,x={}){const m=document.createElement("div");m.className="msg "+role;
+ m.innerHTML=`<div class="bubble">${role==="user"?esc(text):md(String(text).replace(/Not from your course PDFs:\s*/g,""))}</div>`;
+ if(x.next&&(x.last??true)){const b=document.createElement("button");b.className="btn ghost";b.style.alignSelf="flex-start";b.textContent=`Continue with pages ${x.next[0]}–${x.next[1]}`;
+  b.onclick=()=>{b.remove();send({label:`Continue (pages ${x.next[0]}–${x.next[1]})`,task:x.task||lastTask,pages:x.next})};m.appendChild(b)}
+ $("#wrap").appendChild(m);$("#feed").scrollTop=1e9;return m}
+async function send(o={}){micStop();const text=(o.label||$("#q").value).trim();if(!text||busy)return;
+ $$("#att .f").forEach(e=>{if(e.querySelector(".s-ready,.s-failed"))e.remove()});busy=true;$("#send").disabled=true;$("#q").value="";$("#q").style.height="auto";if(!sid&&$("#wrap .hero"))$("#wrap").innerHTML="";
+ add("user",text);if(!o.task)lastTask=text;
+ const w=add("bot","");w.querySelector(".bubble").innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
+ try{const r=await api("/chat",{method:"POST",body:JSON.stringify({message:text,task:o.task,pages:o.pages,session_id:sid,mode,doc:$("#doc").value||null})});
+  w.remove();add("bot",r.answer,{...r,task:o.task||lastTask});if(!sid){sid=r.session_id;setTitle(text.slice(0,60))}loadSessions()}
+ catch(e){w.querySelector(".bubble").textContent="⚠️ "+e.message}
+ busy=false;$("#send").disabled=false;$("#q").focus()}
+function setMode(m){mode=m;$$("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+ $("#note").textContent=m==="course"?"Course only: Emma answers from your PDFs and says so when she can't find something.":"Chat freely: Emma can also chat and use general knowledge."}
+$$("#seg button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function buildStudy(){const T=[["Explain a page",null],["Summarize PDF","Give me a clear overview of the whole PDF"],["Quiz me","Make a quiz from the whole PDF with answers at the end"],["Flashcards","Make flashcards from the whole PDF"],["Study guide","Write a study guide for the whole PDF"]];
+ $("#study").innerHTML="";T.forEach(([n,p])=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>p?($("#q").value=p,send()):($("#q").value="Explain page ",$("#q").focus());$("#study").appendChild(b)})}
+$("#cwl").href=`https://${C.region}.console.aws.amazon.com/cloudwatch/home?region=${C.region}#dashboards/dashboard/emma`;
+/* voice typing: browser speech-to-text, fills the message box only (no voice chat) */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,base="";
+function micStop(){if(rec){rec.onend=null;try{rec.stop()}catch{}rec=null}$("#mic").classList.remove("on")}
+if(!SR)$("#mic").remove();else $("#mic").onclick=()=>{if(rec)return micStop();
+ rec=new SR();rec.lang=navigator.language||"en-US";rec.continuous=true;rec.interimResults=true;base=$("#q").value.trim()?$("#q").value.trim()+" ":"";
+ rec.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$("#q").value=base+t;$("#q").dispatchEvent(new Event("input"))};
+ rec.onerror=e=>{micStop();toast(/not-allowed/.test(e.error)?"The microphone is blocked. Allow it in the browser address bar.":e.error==="no-speech"?"I didn't hear anything.":"Voice typing stopped.")};
+ rec.onend=()=>micStop();
+ try{rec.start();$("#mic").classList.add("on")}catch{micStop()}};
+$("#send").onclick=()=>send();$("#new").onclick=newChat;
+$("#q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
+$("#q").oninput=e=>{e.target.style.height="auto";e.target.style.height=e.target.scrollHeight+"px"};
+
+/* ---------- my PDFs ---------- */
+let pt;async function loadDocs(){try{docs=await api("/docs")}catch{return}updAtt();
+ const cur=$("#doc").value;$("#doc").innerHTML='<option value="">All PDFs</option>'+docs.filter(d=>d.status==="ready").map(d=>`<option ${d.name===cur?"selected":""}>${esc(d.name)}</option>`).join("");
+ $("#docs").innerHTML=docs.length?"":'<div class="mu" style="text-align:center">No PDFs yet. Upload your first one above.</div>';
+ docs.forEach(d=>{const r=document.createElement("div");r.className="row";
+  r.innerHTML=`<b>📄 ${esc(d.name)}</b><span class="mu s-${d.status}">${d.status==="ready"?`Ready · ${d.pages} pages`:d.status==="failed"?esc(d.error||"Failed"):"Indexing…"}</span><button class="btn ghost" style="padding:6px 12px">Delete</button>`;
+  r.querySelector("button").onclick=async()=>{if(!confirm("Delete "+d.name+"?"))return;await api("/docs?name="+encodeURIComponent(d.name),{method:"DELETE"});loadDocs()};$("#docs").appendChild(r)});
+ clearTimeout(pt);if(docs.some(d=>d.status==="indexing"||d.status==="uploading"))pt=setTimeout(loadDocs,4000)}
+const ATTS={ready:"Ready ✓",failed:"Failed",indexing:"Emma is reading it…",uploading:"Emma is reading it…"};
+function chip(name){const e=document.createElement("div");e.className="f";e.innerHTML=`<span>📄</span><b title="${esc(name)}">${esc(name)}</b><span class="mu st">Uploading…</span><button aria-label="Remove">×</button>`;
+ e.querySelector("button").onclick=()=>e.remove();$("#att").appendChild(e);return e}
+const chipState=(e,t,c)=>{const s=e.querySelector(".st");s.textContent=t;s.className="mu st "+(c||"")};
+function updAtt(){$$("#att .f[data-srv]").forEach(e=>{const d=docs.find(x=>x.name===e.dataset.srv);if(d)chipState(e,d.status==="failed"?(d.error||"Failed"):ATTS[d.status]||"",`s-${d.status}`)})}
+async function upload(list){const fs=[...(list||[])];if(!fs.length)return;let ok=0,skip=0;
+ for(const f of fs){const c=chip(f.name);
+  if(!/\.pdf$/i.test(f.name)){skip++;chipState(c,"Skipped: not a PDF","s-failed");continue}
+  if(f.size>20*1048576){skip++;chipState(c,"Skipped: over 20 MB","s-failed");continue}
+  try{const {post,name}=await api("/docs/upload-url",{method:"POST",body:JSON.stringify({name:f.name})});
+   const fd=new FormData();Object.entries(post.fields).forEach(([k,v])=>fd.append(k,v));fd.append("file",f);
+   const r=await fetch(post.url,{method:"POST",body:fd});if(!r.ok)throw new Error("fail");ok++;c.dataset.srv=name;chipState(c,"Emma is reading it…","s-indexing")}
+  catch{skip++;chipState(c,"Upload failed","s-failed")}}
+ toast((ok?`${ok} PDF${ok>1?"s":""} uploaded.`:"No PDFs uploaded.")+(skip?` ${skip} skipped.`:""));loadDocs()}
+$("#file").onchange=e=>{upload(e.target.files);e.target.value=""};
+$("#clip").onclick=()=>$("#cfile").click();$("#cfile").onchange=e=>{upload(e.target.files);e.target.value=""};
+["dragover","dragenter"].forEach(n=>$("#drop").addEventListener(n,e=>{e.preventDefault();$("#drop").classList.add("over")}));
+["dragleave","drop"].forEach(n=>$("#drop").addEventListener(n,e=>{e.preventDefault();$("#drop").classList.remove("over")}));
+$("#drop").addEventListener("drop",e=>upload(e.dataTransfer.files));
+
+/* ---------- question log ---------- */
+let logRows=[];async function loadLog(){try{logRows=await api("/log")}catch(e){return toast(e.message)}drawLog()}
+function drawLog(){const q=$("#lq").value.toLowerCase(),rows=logRows.filter(r=>(r.question+r.answer).toLowerCase().includes(q));
+ $("#logt").innerHTML=rows.length?`<table><tr><th>When</th><th>Mode</th><th>PDF</th><th>Question</th><th>Sources</th></tr>${rows.map(r=>`<tr><td>${new Date(+r.ts).toLocaleString()}</td><td>${r.mode==="free"?"Chat freely":"Course only"}</td><td>${esc(r.doc)}</td><td>${esc(r.question)}</td><td>${(r.sources||[]).map(s=>esc(s.file)+" p."+s.page).join(", ")}</td></tr>`).join("")}</table>`:'<div class="mu" style="text-align:center;padding:30px">No questions yet.</div>'}
+$("#lq").oninput=drawLog;
+$("#exp").onclick=()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"',csv=["time,mode,pdf,question,answer"].concat(logRows.map(r=>[new Date(+r.ts).toISOString(),r.mode,r.doc,r.question,r.answer].map(q).join(","))).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="emma-question-log.csv";a.click()};
+
+/* ---------- monitor ---------- */
+let mt;const bars=(a,col)=>{if(!a?.length)return'<div class="mu">No traffic in the last hour</div>';const m=Math.max(...a.map(x=>x[1]),1),w=240/a.length;
+ return`<svg viewBox="0 0 240 70" width="100%" role="img">${a.map((x,i)=>`<rect x="${i*w+1}" y="${70-x[1]/m*66}" width="${w-2}" height="${Math.max(x[1]/m*66,1)}" rx="2" fill="${col}"/>`).join("")}</svg><div class="mu">peak ${Math.round(m)}</div>`};
+async function loadMon(){clearTimeout(mt);try{const r=await api("/metrics");
+ $("#alarms").innerHTML=r.alarms.map(a=>`<span class="al ${a.state}">${esc(a.name)}: ${a.state==="OK"?"OK":a.state==="ALARM"?"ALARM":"waiting for data"}</span>`).join("");
+ $("#charts").innerHTML=[["Requests (per 5 min)","req","var(--ac)"],["Server errors (5xx)","err","var(--bad)"],["Average response time (ms)","lat","var(--warn)"],["Max concurrent Lambdas","conc","var(--ok)"]].map(([t,k,c])=>`<div class="mc"><b>${t}</b>${bars(r.series[k],c)}</div>`).join("")}catch(e){toast(e.message)}
+ if(!$("#v-mon").classList.contains("hide"))mt=setTimeout(loadMon,60000)}
+
+if(tok)start();
+</script>
+</body>
+</html>
